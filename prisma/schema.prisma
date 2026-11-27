@@ -1,0 +1,467 @@
+// =====================================================================
+//  Farmacia UCEBOL — Sistema de puntos y fidelización
+//  Base de datos: PostgreSQL (Neon) · ORM: Prisma 7
+// =====================================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------
+//  Enumeraciones
+// ---------------------------------------------------------------------
+
+enum Role {
+  CLIENTE
+  CAJERO
+  ADMIN
+}
+
+enum Tier {
+  BRONCE
+  PLATA
+  ORO
+  PLATINO
+}
+
+enum PointTxType {
+  COMPRA // puntos ganados por una compra
+  SALUD // puntos por acciones de salud en la clínica
+  RETO // puntos por completar un reto
+  BONO // bonos manuales o de bienvenida / cumpleaños
+  CANJE // puntos usados (negativo)
+  VENCIMIENTO // puntos vencidos (negativo)
+  AJUSTE // corrección manual de un administrador (+/-)
+}
+
+enum HealthActionType {
+  CITA_ASISTIDA
+  RECETA_CLINICA
+  VACUNA
+  TRATAMIENTO_COMPLETO
+  CHEQUEO_PREVENTIVO
+}
+
+enum PrescriptionStatus {
+  EMITIDA
+  DISPENSADA_PARCIAL
+  DISPENSADA
+  VENCIDA
+  ANULADA
+}
+
+enum PurchaseStatus {
+  COMPLETADA
+  ANULADA
+}
+
+enum RewardType {
+  DESCUENTO_FIJO // monto en Bs
+  PRODUCTO_GRATIS // un producto del catálogo
+  SERVICIO_CLINICA // p. ej. consulta o chequeo gratis
+}
+
+enum RedemptionStatus {
+  PENDIENTE
+  USADO
+  VENCIDO
+  ANULADO
+}
+
+enum ChallengeType {
+  CANTIDAD_COMPRAS // N compras en el periodo
+  MONTO_GASTADO // gastar Bs N en el periodo
+  MESES_CONSECUTIVOS // comprar N meses seguidos (tratamiento crónico)
+  ACCION_SALUD // realizar N acciones de salud de un tipo
+}
+
+// ---------------------------------------------------------------------
+//  Autenticación (Better Auth) — nombres de tablas exigidos por Better Auth
+// ---------------------------------------------------------------------
+
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Campos propios de la farmacia
+  role      Role      @default(CLIENTE)
+  ci        String?   @unique // cédula de identidad
+  phone     String?
+  birthDate DateTime? @db.Date
+
+  sessions Session[]
+  accounts Account[]
+
+  loyalty            LoyaltyAccount?
+  purchasesAsClient  Purchase[]          @relation("PurchaseClient")
+  purchasesAsCashier Purchase[]          @relation("PurchaseCashier")
+  healthActions      HealthAction[]      @relation("HealthActionPatient")
+  verifiedActions    HealthAction[]      @relation("HealthActionVerifier")
+  prescriptions      Prescription[]
+  challengeProgress  ChallengeProgress[]
+  refillReminders    RefillReminder[]
+  adjustmentsMade    PointTransaction[]  @relation("PointTxCreatedBy")
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------------------------------------------------------------------
+//  Programa de puntos
+// ---------------------------------------------------------------------
+
+/// Configuración general del programa (una sola fila, id = 1).
+model LoyaltySettings {
+  id                  Int      @id @default(1)
+  bsPerPoint          Decimal  @default(1) @db.Decimal(10, 2) // Bs gastados para ganar 1 punto
+  pointValueBs        Decimal  @default(0.05) @db.Decimal(10, 4) // valor en Bs de 1 punto al canjear
+  maxRedeemPercent    Int      @default(50) // % máximo del total que se puede pagar con puntos
+  pointsExpiryMonths  Int      @default(12)
+  tierWindowMonths    Int      @default(12) // ventana para calcular el nivel
+  welcomeBonusPoints  Int      @default(100)
+  birthdayBonusPoints Int      @default(200)
+  updatedAt           DateTime @updatedAt
+}
+
+/// Reglas de cada nivel (Bronce, Plata, Oro, Platino).
+model TierConfig {
+  tier             Tier     @id
+  name             String
+  minPoints        Int // puntos ganados en la ventana para alcanzar el nivel
+  discountPercent  Decimal  @db.Decimal(5, 2) // descuento automático en cada compra
+  pointsMultiplier Decimal  @db.Decimal(4, 2) // multiplicador de puntos ganados
+  color            String // color de la tarjeta digital
+  benefits         String[]
+}
+
+/// Tarjeta de fidelidad del cliente (1 por usuario). cardCode va en el QR.
+model LoyaltyAccount {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardCode       String   @unique // código del QR, p. ej. UCB-7F3K9Q2M
+  pointsBalance  Int      @default(0) // puntos disponibles para canjear
+  lifetimePoints Int      @default(0) // total histórico ganado
+  tierPoints     Int      @default(0) // puntos ganados dentro de la ventana del nivel
+  tier           Tier     @default(BRONCE)
+  tierUpdatedAt  DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  transactions PointTransaction[]
+  redemptions  Redemption[]
+}
+
+/// Libro mayor de puntos: cada movimiento queda registrado (auditoría).
+model PointTransaction {
+  id           String         @id @default(cuid())
+  accountId    String
+  account      LoyaltyAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  type         PointTxType
+  points       Int // positivo = gana, negativo = usa / vence
+  balanceAfter Int
+  description  String
+  /// Para movimientos positivos: puntos aún no usados ni vencidos (consumo FIFO).
+  remaining    Int            @default(0)
+  expiresAt    DateTime?
+  createdAt    DateTime       @default(now())
+
+  purchaseId     String?
+  purchase       Purchase?     @relation(fields: [purchaseId], references: [id])
+  healthActionId String?       @unique
+  healthAction   HealthAction? @relation(fields: [healthActionId], references: [id])
+  challengeId    String?
+  challenge      Challenge?    @relation(fields: [challengeId], references: [id])
+  redemptionId   String?       @unique
+  redemption     Redemption?   @relation(fields: [redemptionId], references: [id])
+  createdById    String?
+  createdBy      User?         @relation("PointTxCreatedBy", fields: [createdById], references: [id])
+
+  @@index([accountId, createdAt])
+  @@index([accountId, expiresAt])
+}
+
+// ---------------------------------------------------------------------
+//  Catálogo y ventas
+// ---------------------------------------------------------------------
+
+model Category {
+  id         String      @id @default(cuid())
+  name       String      @unique
+  slug       String      @unique
+  products   Product[]
+  challenges Challenge[]
+}
+
+model Product {
+  id                   String   @id @default(cuid())
+  sku                  String   @unique
+  name                 String
+  description          String?
+  laboratory           String?
+  presentation         String? // p. ej. "Caja x 20 tabletas"
+  price                Decimal  @db.Decimal(10, 2)
+  stock                Int      @default(0)
+  requiresPrescription Boolean  @default(false)
+  isChronic            Boolean  @default(false) // medicamento de uso continuo
+  refillDays           Int? // días sugeridos para recompra
+  pointsMultiplier     Decimal  @default(1) @db.Decimal(4, 2) // promos: x2 puntos, etc.
+  imageUrl             String?
+  active               Boolean  @default(true)
+  categoryId           String
+  category             Category @relation(fields: [categoryId], references: [id])
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  purchaseItems     PurchaseItem[]
+  prescriptionItems PrescriptionItem[]
+  rewards           Reward[]
+  refillReminders   RefillReminder[]
+
+  @@index([categoryId])
+  @@index([name])
+}
+
+model Purchase {
+  id                  String         @id @default(cuid())
+  code                String         @unique // número de comprobante, p. ej. V-000123
+  status              PurchaseStatus @default(COMPLETADA)
+  clientId            String? // null = venta sin tarjeta de fidelidad
+  client              User?          @relation("PurchaseClient", fields: [clientId], references: [id])
+  cashierId           String
+  cashier             User           @relation("PurchaseCashier", fields: [cashierId], references: [id])
+  prescriptionId      String?
+  prescription        Prescription?  @relation(fields: [prescriptionId], references: [id])
+  tierAtPurchase      Tier?
+  subtotal            Decimal        @db.Decimal(10, 2)
+  tierDiscountPercent Decimal        @default(0) @db.Decimal(5, 2)
+  tierDiscount        Decimal        @default(0) @db.Decimal(10, 2)
+  pointsRedeemed      Int            @default(0)
+  pointsDiscount      Decimal        @default(0) @db.Decimal(10, 2)
+  total               Decimal        @db.Decimal(10, 2)
+  pointsEarned        Int            @default(0)
+  createdAt           DateTime       @default(now())
+
+  items        PurchaseItem[]
+  transactions PointTransaction[]
+
+  @@index([clientId, createdAt])
+  @@index([createdAt])
+}
+
+model PurchaseItem {
+  id           String   @id @default(cuid())
+  purchaseId   String
+  purchase     Purchase @relation(fields: [purchaseId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id])
+  quantity     Int
+  unitPrice    Decimal  @db.Decimal(10, 2)
+  lineTotal    Decimal  @db.Decimal(10, 2)
+  pointsEarned Int      @default(0)
+
+  @@index([productId])
+}
+
+// ---------------------------------------------------------------------
+//  Recompensas (canje de puntos)
+// ---------------------------------------------------------------------
+
+model Reward {
+  id          String     @id @default(cuid())
+  name        String
+  description String?
+  type        RewardType
+  pointsCost  Int
+  valueBs     Decimal?   @db.Decimal(10, 2) // para DESCUENTO_FIJO
+  productId   String?
+  product     Product?   @relation(fields: [productId], references: [id])
+  minTier     Tier       @default(BRONCE)
+  stock       Int? // null = ilimitado
+  active      Boolean    @default(true)
+  imageUrl    String?
+  createdAt   DateTime   @default(now())
+
+  redemptions Redemption[]
+}
+
+model Redemption {
+  id          String           @id @default(cuid())
+  code        String           @unique // cupón que presenta el cliente
+  accountId   String
+  account     LoyaltyAccount   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  rewardId    String
+  reward      Reward           @relation(fields: [rewardId], references: [id])
+  pointsSpent Int
+  status      RedemptionStatus @default(PENDIENTE)
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime         @default(now())
+
+  transaction PointTransaction?
+
+  @@index([accountId])
+}
+
+// ---------------------------------------------------------------------
+//  Integración con la Clínica UCEBOL (puntos por salud y recetas)
+// ---------------------------------------------------------------------
+
+model HealthAction {
+  id           String           @id @default(cuid())
+  type         HealthActionType
+  patientId    String
+  patient      User             @relation("HealthActionPatient", fields: [patientId], references: [id])
+  reference    String // id de la cita / vacuna / historia en la clínica
+  notes        String?
+  points       Int
+  verifiedById String?
+  verifiedBy   User?            @relation("HealthActionVerifier", fields: [verifiedById], references: [id])
+  occurredAt   DateTime
+  createdAt    DateTime         @default(now())
+
+  transaction PointTransaction?
+
+  @@unique([type, reference]) // evita sumar puntos dos veces por la misma cita
+  @@index([patientId])
+}
+
+model Prescription {
+  id          String             @id @default(cuid())
+  code        String             @unique // código impreso / QR de la receta
+  patientId   String
+  patient     User               @relation(fields: [patientId], references: [id])
+  doctorName  String
+  specialty   String?
+  diagnosis   String?
+  status      PrescriptionStatus @default(EMITIDA)
+  issuedAt    DateTime           @default(now())
+  expiresAt   DateTime
+  bonusPoints Int                @default(30) // puntos extra al comprarla en la farmacia
+
+  items     PrescriptionItem[]
+  purchases Purchase[]
+
+  @@index([patientId])
+}
+
+model PrescriptionItem {
+  id             String       @id @default(cuid())
+  prescriptionId String
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  productId      String?
+  product        Product?     @relation(fields: [productId], references: [id])
+  medication     String
+  dosage         String // p. ej. "1 tableta cada 8 horas por 7 días"
+  quantity       Int
+  dispensedQty   Int          @default(0)
+}
+
+// ---------------------------------------------------------------------
+//  Retos (gamificación) y recordatorios de recompra
+// ---------------------------------------------------------------------
+
+model Challenge {
+  id               String            @id @default(cuid())
+  title            String
+  description      String
+  type             ChallengeType
+  target           Int // compras, Bs, meses o acciones según el tipo
+  rewardPoints     Int
+  categoryId       String? // limitar a una categoría (opcional)
+  category         Category?         @relation(fields: [categoryId], references: [id])
+  healthActionType HealthActionType? // para ACCION_SALUD
+  icon             String?
+  startsAt         DateTime
+  endsAt           DateTime
+  active           Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+
+  progress     ChallengeProgress[]
+  transactions PointTransaction[]
+}
+
+model ChallengeProgress {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  progress    Int       @default(0)
+  completedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, challengeId])
+}
+
+model RefillReminder {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product   @relation(fields: [productId], references: [id])
+  intervalDays   Int
+  lastPurchaseAt DateTime
+  nextDate       DateTime
+  active         Boolean   @default(true)
+  lastNotifiedAt DateTime?
+
+  @@unique([userId, productId])
+  @@index([nextDate])
+}
