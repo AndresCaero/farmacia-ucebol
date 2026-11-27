@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T00:00:00Z",
+  "title": "Design System: Club Vital UCEBOL",
+  "extensions": {
+    "colorMeta": {
+      "ucebol": { "role": "primary", "displayName": "Azul UCEBOL", "canonical": "#0c5496", "tonalRamp": ["#061f38", "#0a3360", "#0a4580", "#0c5496", "#3f78b0", "#7ea4cc", "#bcd0e6", "#e8f0f8"] },
+      "ucebol-700": { "role": "primary", "displayName": "Azul Prensa", "canonical": "#0a4580", "tonalRamp": ["#05192f", "#082a4f", "#0a4580", "#2d5f95", "#5d84b0", "#90abcb", "#c4d4e6", "#eaf0f7"] },
+      "marino": { "role": "secondary", "displayName": "Marino Envase", "canonical": "#0d2e6e", "tonalRamp": ["#060f26", "#091f4c", "#0d2e6e", "#2e4c87", "#5a73a3", "#8b9ec2", "#c0cbe0", "#eaeef6"] },
+      "marino-900": { "role": "secondary", "displayName": "Marino Profundo", "canonical": "#091f4c", "tonalRamp": ["#040c1f", "#091f4c", "#1d3666", "#3d5480", "#66789d", "#949fba", "#c5cbda", "#ecedf3"] },
+      "vida": { "role": "tertiary", "displayName": "Verde Vida", "canonical": "#2f7a35", "tonalRamp": ["#10291a", "#1c4a22", "#2f7a35", "#4f9554", "#7bb27e", "#a8cdaa", "#d3e7d4", "#eaf4ea"] },
+      "vida-claro": { "role": "tertiary", "displayName": "Verde Logo", "canonical": "#3d8c41", "tonalRamp": ["#12301a", "#215525", "#3d8c41", "#5ea261", "#86ba88", "#afd2b0", "#d7e9d8", "#eef6ee"] },
+      "ambar": { "role": "tertiary", "displayName": "Ámbar Botica", "canonical": "#e0a040", "tonalRamp": ["#4a300a", "#7a5214", "#b07a22", "#e0a040", "#eab259", "#f0c886", "#f6e3bd", "#fcf5e8"] },
+      "ambar-claro": { "role": "tertiary", "displayName": "Ámbar Prospecto", "canonical": "#f6e3bd", "tonalRamp": ["#5a4316", "#8a6a2c", "#b89452", "#dbbd84", "#ecd3a2", "#f6e3bd", "#faeed6", "#fdf8ee"] },
+      "carton": { "role": "neutral", "displayName": "Cartón", "canonical": "#ffffff", "tonalRamp": ["#1a2230", "#3d5378", "#6f819e", "#a3b2c6", "#c9d5e3", "#eef3f8", "#f7f9fc", "#ffffff"] },
+      "mostrador": { "role": "neutral", "displayName": "Mostrador", "canonical": "#eef3f8", "tonalRamp": ["#1d2836", "#3d4e63", "#607590", "#8ea1b8", "#b8c7d8", "#d8e2ed", "#eef3f8", "#f8fafc"] },
+      "filete": { "role": "neutral", "displayName": "Filete", "canonical": "#c9d5e3", "tonalRamp": ["#28323f", "#475669", "#6a7c92", "#9fb3cc", "#c9d5e3", "#dbe3ed", "#e3e9f1", "#f3f6f9"] },
+      "tinta-suave": { "role": "neutral", "displayName": "Tinta Suave", "canonical": "#3d5378", "tonalRamp": ["#141c2a", "#26344c", "#3d5378", "#5f7393", "#8494ad", "#abb7c9", "#d2d9e4", "#eef1f5"] },
+      "alerta": { "role": "neutral", "displayName": "Alerta", "canonical": "#b42318", "tonalRamp": ["#3d0b07", "#6e150e", "#b42318", "#cc4a3f", "#e07d75", "#eeaca7", "#f8d8d5", "#fef2f2"] },
+      "bronce": { "role": "neutral", "displayName": "Franja Bronce", "canonical": "#9a5f2e", "tonalRamp": ["#33200f", "#5c3a1c", "#9a5f2e", "#b07d52", "#c79e7c", "#dcc0a8", "#eee0d3", "#f8f2ec"] },
+      "plata": { "role": "neutral", "displayName": "Franja Plata", "canonical": "#5d6a78", "tonalRamp": ["#1e2228", "#3a424b", "#5d6a78", "#7c8794", "#9fa8b2", "#c2c8cf", "#e1e4e8", "#f4f5f7"] },
+      "oro": { "role": "neutral", "displayName": "Franja Oro", "canonical": "#866608", "tonalRamp": ["#2c2103", "#523e05", "#866608", "#a1832f", "#bba25f", "#d4c393", "#eae0c7", "#f8f4ea"] },
+      "platino": { "role": "neutral", "displayName": "Franja Platino", "canonical": "#2f3a4a", "tonalRamp": ["#11151b", "#1f2631", "#2f3a4a", "#515b6a", "#7a828e", "#a5abb3", "#d0d3d8", "#f0f1f3"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display de envase", "purpose": "The product name on the landing front face only; wide uppercase Archivo." },
+      "headline": { "displayName": "Titular", "purpose": "Section titles, wide uppercase, balanced wrap." },
+      "title": { "displayName": "Título de caja", "purpose": "Box headers, chart titles, tier names." },
+      "figure": { "displayName": "Cifra", "purpose": "Every point total, price, percentage and code; tabular Archivo." },
+      "body": { "displayName": "Cuerpo", "purpose": "All reading text, Atkinson Hyperlegible Next for low-vision legibility." },
+      "label": { "displayName": "Etiqueta estrecha", "purpose": "Field labels, table headers, KPI labels, nav, tabs, tags; narrow uppercase Archivo." }
+    },
+    "shadows": [
+      { "name": "caja", "value": "0 1px 2px rgb(13 46 110 / 0.06), 0 8px 24px -8px rgb(13 46 110 / 0.18)", "purpose": "Every carton box at rest." },
+      { "name": "levantada", "value": "0 2px 4px rgb(13 46 110 / 0.08), 0 18px 40px -12px rgb(13 46 110 / 0.28)", "purpose": "Chart tooltips and elements above a box." },
+      { "name": "solapa", "value": "drop-shadow(0 14px 22px rgb(13 46 110 / 0.22))", "purpose": "Client card only, as a filter so it follows the die-cut tab." }
+    ],
+    "motion": [
+      { "name": "ease-salida", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "The single easing for reveals and state transitions." },
+      { "name": "transicion-estado", "value": "160ms", "purpose": "Buttons, fields, hover fills." },
+      { "name": "franja-impresa", "value": "clip-path inset(0 100% 0 0) to inset(0) over 900ms, once on load", "purpose": "The registration band prints left to right." },
+      { "name": "aparecer", "value": "opacity 0 and translateY(6px) to rest, 600ms, 250ms delay", "purpose": "Secondary content entering after the band." },
+      { "name": "reduced-motion", "value": "all animations and transitions collapse to 1ms", "purpose": "prefers-reduced-motion: reduce." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón Ámbar",
+      "kind": "button",
+      "refersTo": "button-ambar",
+      "description": "The one joining action; amber fill, deep marino text.",
+      "html": "<button class=\"ds-boton ds-boton-ambar\">Unirme gratis <svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-boton { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding: 0.75rem 1.4rem; border: none; border-radius: 3px; font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variation-settings: 'wdth' 110; font-weight: 700; font-size: 1.0625rem; letter-spacing: 0.01em; text-transform: uppercase; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1), transform 160ms cubic-bezier(0.16,1,0.3,1); } .ds-boton:active { transform: translateY(1px); } .ds-boton:focus-visible { outline: 3px solid #e0a040; outline-offset: 2px; } .ds-boton-ambar { background: #e0a040; color: #091f4c; } .ds-boton-ambar:hover { background: #eab259; }"
+    },
+    {
+      "name": "Botón Azul",
+      "kind": "button",
+      "refersTo": "button-azul",
+      "description": "Default primary action on carton.",
+      "html": "<button class=\"ds-boton-azul\">Quiero mi tarjeta</button>",
+      "css": ".ds-boton-azul { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.75rem 1.4rem; border: none; border-radius: 3px; background: #0c5496; color: #fff; font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variation-settings: 'wdth' 110; font-weight: 700; font-size: 1.0625rem; letter-spacing: 0.01em; text-transform: uppercase; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1), transform 160ms cubic-bezier(0.16,1,0.3,1); } .ds-boton-azul:hover { background: #0a4580; } .ds-boton-azul:active { transform: translateY(1px); } .ds-boton-azul:focus-visible { outline: 3px solid #e0a040; outline-offset: 2px; }"
+    },
+    {
+      "name": "Botón Línea",
+      "kind": "button",
+      "refersTo": "button-linea",
+      "description": "Secondary and header actions; outlined in brand blue.",
+      "html": "<button class=\"ds-boton-linea\">Ingresar</button>",
+      "css": ".ds-boton-linea { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0.5rem 1rem; border: 1.5px solid currentColor; border-radius: 3px; background: transparent; color: #0c5496; font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variation-settings: 'wdth' 110; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.01em; text-transform: uppercase; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-boton-linea:hover { background: rgb(12 84 150 / 0.07); } .ds-boton-linea:focus-visible { outline: 3px solid #e0a040; outline-offset: 2px; }"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "campo",
+      "description": "Text field with a narrow uppercase label above.",
+      "html": "<label class=\"ds-campo-wrap\"><span class=\"ds-etiqueta\">Correo electrónico</span><input class=\"ds-campo\" type=\"email\" placeholder=\"tu@correo.com\"></label>",
+      "css": ".ds-campo-wrap { display: block; } .ds-etiqueta { display: block; margin-bottom: 0.375rem; font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variation-settings: 'wdth' 75; text-transform: uppercase; letter-spacing: 0.01em; font-size: 0.875rem; font-weight: 600; color: #3d5378; } .ds-campo { width: 100%; min-height: 3rem; padding: 0.7rem 0.9rem; border: 1.5px solid #c9d5e3; border-radius: 3px; background: #fff; color: #0d2e6e; font-size: 1.0625rem; caret-color: #0c5496; transition: border-color 160ms cubic-bezier(0.16,1,0.3,1), box-shadow 160ms cubic-bezier(0.16,1,0.3,1); } .ds-campo::placeholder { color: #5f7393; } .ds-campo:hover { border-color: #9fb3cc; } .ds-campo:focus { outline: none; border-color: #0c5496; box-shadow: 0 0 0 3px rgb(12 84 150 / 0.2); } .ds-campo[aria-invalid='true'] { border-color: #b42318; }"
+    },
+    {
+      "name": "Navegación",
+      "kind": "nav",
+      "refersTo": "tab-activa",
+      "description": "Carton header with wordmark, narrow uppercase links and the 6px brand band beneath.",
+      "html": "<div><header class=\"ds-nav\"><span class=\"ds-marca\"><span class=\"ds-marca-a\">Club Vital</span><span class=\"ds-marca-b\">Clínica UCEBOL</span></span><nav class=\"ds-nav-links\"><a href=\"#\" class=\"ds-nav-link\">Mi club</a><a href=\"#\" class=\"ds-nav-link\">Caja</a></nav></header><div class=\"ds-nav-banda\"></div></div>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 1rem; background: #fff; border-bottom: 1px solid #c9d5e3; } .ds-marca { display: flex; flex-direction: column; line-height: 1; color: #0d2e6e; } .ds-marca-a { font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variation-settings: 'wdth' 125; text-transform: uppercase; letter-spacing: -0.02em; font-weight: 800; font-size: 1.35rem; } .ds-marca-b { margin-top: 0.25rem; font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variation-settings: 'wdth' 75; text-transform: uppercase; font-weight: 600; font-size: 0.8rem; color: #3d5378; } .ds-nav-links { display: flex; gap: 0.5rem; } .ds-nav-link { padding: 0.5rem 0.75rem; border-radius: 3px; font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variation-settings: 'wdth' 75; text-transform: uppercase; letter-spacing: 0.01em; font-weight: 700; font-size: 1rem; color: #0c5496; text-decoration: none; } .ds-nav-link:hover { background: #eef3f8; } .ds-nav-link:focus-visible { outline: 3px solid #e0a040; outline-offset: 2px; } .ds-nav-banda { height: 6px; background: #0c5496; }"
+    },
+    {
+      "name": "Caja con filas de prospecto",
+      "kind": "card",
+      "refersTo": "caja",
+      "description": "Carton box with a marino-ruled header and 1px-ruled rows ending in tabular figures.",
+      "html": "<aside class=\"ds-caja\"><div class=\"ds-caja-cab\"><span class=\"ds-caja-titulo\">Composición</span><span class=\"ds-caja-nota\">por socio</span></div><dl class=\"ds-prospecto\"><div><dt>Cada Bs 1 en compras</dt><dd class=\"ds-cifra ds-azul\">1 punto</dd></div><div><dt>Vacuna aplicada</dt><dd class=\"ds-cifra ds-verde\">+50</dd></div><div><dt>Valor de 1 punto al canjear</dt><dd class=\"ds-cifra\">Bs 0,05</dd></div></dl></aside>",
+      "css": ".ds-caja { background: #fff; border: 1px solid #c9d5e3; border-radius: 3px; box-shadow: 0 1px 2px rgb(13 46 110 / 0.06), 0 8px 24px -8px rgb(13 46 110 / 0.18); color: #0d2e6e; } .ds-caja-cab { display: flex; align-items: baseline; justify-content: space-between; padding: 1rem 1.25rem 0.75rem; border-bottom: 2px solid #0d2e6e; } .ds-caja-titulo { font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variation-settings: 'wdth' 125; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.9; font-weight: 800; font-size: 1.5rem; } .ds-caja-nota { font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variation-settings: 'wdth' 75; text-transform: uppercase; font-weight: 600; font-size: 0.875rem; color: #3d5378; } .ds-prospecto { margin: 0; padding: 0 1.25rem; } .ds-prospecto > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; } .ds-prospecto > div + div { border-top: 1px solid #c9d5e3; } .ds-prospecto dd { margin: 0; } .ds-cifra { font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variant-numeric: tabular-nums; font-variation-settings: 'wdth' 100; font-weight: 700; font-size: 1.35rem; } .ds-azul { color: #0c5496; } .ds-verde { color: #2f7a35; }"
+    },
+    {
+      "name": "Franjas de nivel",
+      "kind": "custom",
+      "refersTo": "franja-oro",
+      "description": "Four flat tier bands stacked with no gap, white text, large tabular discount at right.",
+      "html": "<ol class=\"ds-franjas\"><li class=\"ds-franja\" style=\"background:#9a5f2e\"><span class=\"ds-franja-nombre\">Bronce</span><span class=\"ds-franja-pct\">3%</span></li><li class=\"ds-franja\" style=\"background:#5d6a78\"><span class=\"ds-franja-nombre\">Plata</span><span class=\"ds-franja-pct\">5%</span></li><li class=\"ds-franja\" style=\"background:#866608\"><span class=\"ds-franja-nombre\">Oro</span><span class=\"ds-franja-pct\">8%</span></li><li class=\"ds-franja\" style=\"background:#2f3a4a\"><span class=\"ds-franja-nombre\">Platino</span><span class=\"ds-franja-pct\">12%</span></li></ol>",
+      "css": ".ds-franjas { list-style: none; margin: 0; padding: 0; } .ds-franja { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 1.75rem; color: #fff; } .ds-franja:first-child { border-radius: 3px 3px 0 0; } .ds-franja:last-child { border-radius: 0 0 3px 3px; } .ds-franja-nombre { font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variation-settings: 'wdth' 125; text-transform: uppercase; letter-spacing: -0.02em; font-weight: 800; font-size: 1.75rem; line-height: 0.9; } .ds-franja-pct { font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variant-numeric: tabular-nums; font-weight: 900; font-size: 2.75rem; line-height: 1; }"
+    },
+    {
+      "name": "Tarjeta Solapa",
+      "kind": "custom",
+      "refersTo": "franja-oro",
+      "description": "The client card as the die-cut flap of the box: trapezoid tab, tier band, dashed fold, carton body.",
+      "html": "<div class=\"ds-solapa\"><div class=\"ds-solapa-pestana\">Club Vital UCEBOL</div><div class=\"ds-solapa-cuerpo\"><div class=\"ds-solapa-banda\"><span class=\"ds-solapa-t\">Tarjeta de socio</span><span class=\"ds-solapa-n\">Nivel Oro</span></div><div class=\"ds-solapa-pliegue\"></div><div class=\"ds-solapa-info\"><div class=\"ds-solapa-qr\"></div><p class=\"ds-solapa-codigo\">UCB-EJEMPLO1</p></div></div></div>",
+      "css": ".ds-solapa { width: 18rem; filter: drop-shadow(0 14px 22px rgb(13 46 110 / 0.22)); } .ds-solapa-pestana { margin: 0 auto; width: 62%; height: 1.75rem; display: flex; align-items: center; justify-content: center; background: #866608; color: #fff; clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%); font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variation-settings: 'wdth' 75; text-transform: uppercase; font-weight: 700; font-size: 0.78rem; } .ds-solapa-cuerpo { overflow: hidden; border-radius: 3px; background: #fff; } .ds-solapa-banda { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1.25rem; background: #866608; color: #fff; } .ds-solapa-t { font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variation-settings: 'wdth' 125; text-transform: uppercase; font-weight: 800; font-size: 1.15rem; line-height: 0.9; } .ds-solapa-n { font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variation-settings: 'wdth' 75; text-transform: uppercase; font-weight: 700; } .ds-solapa-pliegue { margin: 0 0.75rem; border-top: 1px dashed #c9d5e3; } .ds-solapa-info { display: flex; flex-direction: column; align-items: center; padding: 1rem 1.25rem 1.25rem; } .ds-solapa-qr { width: 8rem; height: 8rem; border: 6px solid #0d2e6e; background: #fff; } .ds-solapa-codigo { margin: 0.75rem 0 0; font-family: var(--font-archivo), 'Arial Narrow', sans-serif; font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.3rem; letter-spacing: 0.08em; color: #0d2e6e; }"
+    },
+    {
+      "name": "Blíster",
+      "kind": "custom",
+      "refersTo": "caja",
+      "description": "Challenge progress as a flat blister strip; filled cells blue, all green once complete.",
+      "html": "<div class=\"ds-blister\" role=\"img\" aria-label=\"Cliente frecuente: 3 de 5\"><span class=\"ds-celda ds-llena\"></span><span class=\"ds-celda ds-llena\"></span><span class=\"ds-celda ds-llena\"></span><span class=\"ds-celda\"></span><span class=\"ds-celda\"></span></div>",
+      "css": ".ds-blister { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.25rem; padding: 0.25rem; width: 16rem; border: 1px solid #c9d5e3; border-radius: 3px; background: #eef3f8; } .ds-celda { height: 1.25rem; border: 1px solid #c9d5e3; border-radius: 2px; background: #fff; } .ds-llena { border-color: #0c5496; background: #0c5496; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La Caja de Medicamento",
+    "overview": "Every surface is a well-made pharmacy box. White matte carton sits on a pale counter. Flat bands of printed colour carry identity the way a dosage stripe does, and level (Bronce, Plata, Oro, Platino) reads as concentration. Rules and figures are set like a package insert (prospecto): hairline 1px rules between rows, tabular figures aligned right, labels in a narrow condensed cut. Nothing glows, floats, or blurs. Depth is the thickness of cardboard.\n\nThe system is light only. It was chosen from the use scene: a brightly lit pharmacy counter and a phone in a clinic waiting room. Density is calm on the client surfaces and tighter on the cashier and admin surfaces, but both use the same carton, bands and rules. Legibility leads, because the audience includes older adults and chronic patients. Body text never drops below 0.9rem, controls are at least 44px tall, and every band carries white text at AA contrast.\n\nThe house rejects the generic \"loyalty club\" page: no gradient heroes, no glass cards, no confetti, no photographic stock. The only raster in the system is the clinic's own logo.",
+    "keyCharacteristics": [
+      "White carton boxes (`caja`) on a pale blue-grey counter, with a 1px rule border and a soft cardboard shadow.",
+      "Flat full-bleed colour bands (franjas) as the main identity device; tiers are four stacked bands.",
+      "Package-insert rows: 1px rules between items, label left, tabular figure right.",
+      "Wide uppercase Archivo (wdth 125) for packaging display; narrow Archivo (wdth 75) for labels; Atkinson Hyperlegible Next for reading.",
+      "Almost-square corners (2 to 4px).",
+      "Hand-drawn 24px stroke icons (1.75 stroke, round caps)."
+    ],
+    "rules": [
+      { "name": "The Flat Ink Rule", "body": "Colour is printed, never lit. Bands and fills are single flat values; no gradients, glows or tinted overlays.", "section": "colors" },
+      { "name": "The Concentration Rule", "body": "Tier inks only ever identify a level. They appear as bands, tabs and card headers for that tier and are never used as decoration or as chart series.", "section": "colors" },
+      { "name": "The White-on-Band Rule", "body": "Any text on a band (ucebol, marino, vida, any tier ink) is white or Ámbar Prospecto, at 90% opacity minimum.", "section": "colors" },
+      { "name": "The Tabular Figure Rule", "body": "Every point total, price, percentage and code is set as a figure (Archivo, tabular). Numbers never appear in the body face where they can be compared.", "section": "typography" },
+      { "name": "The Two-Width Rule", "body": "Archivo appears only wide (wdth 125, display) or narrow (wdth 75, labels), plus 100 for figures and 110 for buttons. Body copy is always Atkinson.", "section": "typography" },
+      { "name": "The Cardboard Rule", "body": "Shadows are always tinted with marino, never neutral black, and always soft and offset downward. Bands never carry a shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** build every surface from carton boxes on the Mostrador counter: white fill, 1px Filete border, 3px corner, Caja shadow.",
+      "**Do** carry identity on flat full-bleed bands: Azul UCEBOL for the main action band, Marino for the footer, tier inks for levels.",
+      "**Do** set every number in tabular Archivo figures, right-aligned in prospecto rows.",
+      "**Do** divide list content with 1px Filete rules instead of gaps or separate cards.",
+      "**Do** keep text on bands white (or Ámbar Prospecto for a highlighted figure) and keep every tier band at 4.5:1 or better.",
+      "**Do** keep controls at least 44px tall and primary buttons and fields at 48px.",
+      "**Do** give every chart a single axis, a legend when there are two series, and the data table disclosure.",
+      "**Do** draw new icons in the house style: 24px viewBox, 1.75 stroke, round caps and joins, currentColor."
+    ],
+    "donts": [
+      "**Don't** use gradients, glassmorphism, blur or glows; colour is flat printed ink.",
+      "**Don't** round surfaces beyond 4px; circles are for the clinic logo only.",
+      "**Don't** use tier inks for anything other than identifying a level.",
+      "**Don't** use amber as text on white; it is a fill, focus and series colour, and amber series need direct labels plus the table.",
+      "**Don't** add photographs or stock imagery; the clinic logo is the only raster.",
+      "**Don't** add a dark theme; the system is light by design for a lit pharmacy.",
+      "**Don't** set body copy in Archivo or labels in Atkinson."
+    ]
+  }
+}

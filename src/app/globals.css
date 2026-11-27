@@ -1,26 +1,246 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* =====================================================================
+   Club Vital UCEBOL — sistema "Caja de medicamento"
+   Cartón blanco, franjas planas de color (concentración = nivel),
+   filetes de prospecto y tipografía de envase.
+   Escenario: farmacia iluminada y celular en sala de espera → tema claro.
+   ===================================================================== */
+
+@theme {
+  /* Marca (logo Clínica Universitaria UCEBOL) */
+  --color-ucebol: #0c5496;
+  --color-ucebol-700: #0a4580;
+  --color-marino: #0d2e6e;
+  --color-marino-900: #091f4c;
+  --color-vida: #2f7a35; /* verde del logo, oscurecido para texto AA */
+  --color-vida-claro: #3d8c41;
+  --color-ambar: #e0a040;
+  --color-ambar-claro: #f6e3bd;
+
+  /* Cartón y mostrador */
+  --color-carton: #ffffff;
+  --color-mostrador: #eef3f8;
+  --color-filete: #c9d5e3;
+  --color-tinta: #0d2e6e;
+  --color-tinta-suave: #3d5378;
+  --color-alerta: #b42318;
+
+  /* Franjas de nivel */
+  --color-bronce: #9a5f2e;
+  --color-plata: #5d6a78;
+  --color-oro: #866608;
+  --color-platino: #2f3a4a;
+
+  --font-display: var(--font-archivo), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+
+  --radius-troquel: 3px;
+
+  --shadow-caja: 0 1px 2px rgb(13 46 110 / 0.06), 0 8px 24px -8px rgb(13 46 110 / 0.18);
+  --shadow-levantada: 0 2px 4px rgb(13 46 110 / 0.08), 0 18px 40px -12px rgb(13 46 110 / 0.28);
+
+  --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-ucebol) var(--color-mostrador);
+  }
+  body {
+    background: var(--color-mostrador);
+    color: var(--color-tinta);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-ambar);
+    color: var(--color-marino-900);
+  }
+  :focus-visible {
+    /* Marino (11:1 sobre cartón) con halo crema para que también se vea sobre la franja azul */
+    outline: 3px solid var(--color-marino);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--color-ambar-claro);
+    border-radius: 2px;
+  }
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1.5px;
+  }
+  input,
+  select,
+  textarea {
+    caret-color: var(--color-ucebol);
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-mostrador);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-filete);
+    border-radius: 10px;
+    border: 2px solid var(--color-mostrador);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Tipografía de envase: ancho variable de Archivo */
+  .envase {
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" 125;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+  }
+  .envase-estrecho {
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" 75;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+  .cifra {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    font-variation-settings: "wdth" 100;
+  }
+
+  /* Línea de prospecto: filete fino */
+  .prospecto > * + * {
+    border-top: 1px solid var(--color-filete);
+  }
+
+  /* Campos */
+  .campo {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.9rem;
+    border: 1.5px solid var(--color-filete);
+    border-radius: var(--radius-troquel);
+    background: var(--color-carton);
+    color: var(--color-tinta);
+    font-size: 1.0625rem;
+    transition: border-color 160ms var(--ease-salida), box-shadow 160ms var(--ease-salida);
+  }
+  .campo::placeholder {
+    color: #5f7393;
+  }
+  .campo:hover {
+    border-color: #9fb3cc;
+  }
+  .campo:focus {
+    outline: none;
+    border-color: var(--color-ucebol);
+    box-shadow: 0 0 0 3px rgb(12 84 150 / 0.2);
+  }
+  .campo[aria-invalid="true"] {
+    border-color: var(--color-alerta);
+  }
+
+  /* Botones */
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.4rem;
+    border-radius: var(--radius-troquel);
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" 110;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    transition: background-color 160ms var(--ease-salida), transform 160ms var(--ease-salida),
+      box-shadow 160ms var(--ease-salida);
+    cursor: pointer;
+  }
+  .boton:active {
+    transform: translateY(1px);
+  }
+  .boton:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .boton-ambar {
+    background: var(--color-ambar);
+    color: var(--color-marino-900);
+  }
+  .boton-ambar:hover:not(:disabled) {
+    background: #eab259;
+  }
+  .boton-azul {
+    background: var(--color-ucebol);
+    color: #fff;
+  }
+  .boton-azul:hover:not(:disabled) {
+    background: var(--color-ucebol-700);
+  }
+  .boton-linea {
+    background: transparent;
+    color: var(--color-ucebol);
+    border: 1.5px solid currentColor;
+  }
+  .boton-linea:hover:not(:disabled) {
+    background: rgb(12 84 150 / 0.07);
+  }
+
+  /* Caja: superficie de cartón */
+  .caja {
+    background: var(--color-carton);
+    border: 1px solid var(--color-filete);
+    border-radius: var(--radius-troquel);
+    box-shadow: var(--shadow-caja);
+  }
+}
+
+/* Impresión de la franja (una sola vez, al cargar) */
+@keyframes imprimir-franja {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.franja-impresa {
+  animation: imprimir-franja 900ms var(--ease-salida) both;
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.aparecer {
+  animation: aparecer 600ms var(--ease-salida) 250ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
 }
