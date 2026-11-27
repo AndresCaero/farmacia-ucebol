@@ -8,6 +8,8 @@ export const auth = betterAuth({
   appName: "Farmacia UCEBOL",
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL,
+  // Orígenes extra permitidos, separados por comas (p. ej. la IP de la PC para probar en el celular)
+  trustedOrigins: process.env.BETTER_AUTH_TRUSTED_ORIGINS?.split(",").map((o) => o.trim()).filter(Boolean),
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: {
     enabled: true,
