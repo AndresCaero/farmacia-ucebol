@@ -94,7 +94,7 @@ async function MiClub({ searchParams }: { searchParams: Promise<Record<string, s
                   aria-valuenow={Math.round(next.progress * 100)}
                   aria-label={`Progreso hacia nivel ${TIER_LABEL[next.tier]}`}
                 >
-                  <div className={`${TIER_BG[next.tier]} h-full`} style={{ width: `${next.progress * 100}%` }} />
+                  <div className={`${TIER_BG[next.tier]} llenar-progreso h-full`} style={{ width: `${next.progress * 100}%` }} />
                 </div>
                 <p className="mt-2 text-[0.98rem] text-tinta-suave">
                   Te faltan <strong className="text-marino">{pts(next.pointsNeeded)} puntos</strong> ganados en los

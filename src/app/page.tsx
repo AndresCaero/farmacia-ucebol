@@ -1,7 +1,10 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
-import { MarcaClub, TIER_BG, pts } from "@/components/marca";
+import { MarcaClub } from "@/components/marca";
 import { FormularioRegistro } from "@/components/formulario-registro";
 import { Blister, TarjetaSolapa } from "@/components/tarjeta-solapa";
+import { Cinta } from "@/components/cinta";
+import { SimuladorNivel } from "./simulador-nivel";
 import {
   IconCalendario,
   IconCapsula,
@@ -59,7 +62,25 @@ export default async function InicioPage() {
                 <br />
                 Vital
               </h1>
-              <p className="mt-4 text-[clamp(1.3rem,3.4vw,1.75rem)] font-semibold leading-snug text-ucebol">
+              {/* Pulso impreso bajo el nombre: se traza una vez */}
+              <svg
+                viewBox="0 0 320 40"
+                className="mt-1 h-5 w-[min(100%,15rem)] text-vida sm:mt-2 sm:h-9 sm:w-[24rem]"
+                aria-hidden="true"
+              >
+                <path
+                  className="pulso-trazo"
+                  pathLength={1}
+                  d="M0 26 H104 L114 26 L122 16 L130 26 L146 26 L156 3 L168 37 L178 26 L194 26 L202 20 L210 26 H300"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3.5"
+                  strokeLinejoin="round"
+                  strokeLinecap="square"
+                />
+                <rect className="pulso-punto" x="301" y="20" width="12" height="12" rx="2" fill="currentColor" />
+              </svg>
+              <p className="mt-1 text-[clamp(1.3rem,3.4vw,1.75rem)] sm:mt-2 font-semibold leading-snug text-ucebol">
                 Puntos por comprar.
                 <br />
                 Puntos por cuidarte.
@@ -108,6 +129,18 @@ export default async function InicioPage() {
           </div>
         </section>
 
+        <Cinta
+          items={[
+            "Farmacia abierta 24 h, los 365 días",
+            "1 punto por cada Bs 1",
+            `+${HEALTH_ACTION_POINTS.VACUNA} puntos por vacunarte`,
+            `+${HEALTH_ACTION_POINTS.CITA_ASISTIDA} puntos por asistir a tu cita`,
+            `Descuento desde ${minDescuento}% en cada compra`,
+            `Paga hasta el ${maxCanje}% con tus puntos`,
+            `${bienvenida} puntos de regalo al unirte`,
+          ]}
+        />
+
         <section aria-label="Composición del club" className="bg-carton px-4 pt-10 sm:px-6 lg:hidden">
           <p className="mx-auto mb-6 max-w-2xl text-[1.05rem] text-tinta-suave">
             El club de la farmacia de la Clínica Universitaria UCEBOL. Cada compra y cada cuidado de tu salud suma
@@ -127,34 +160,23 @@ export default async function InicioPage() {
               cada compra, sin cupones.
             </p>
           </div>
-          <ol className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
-            {tiers.map((t, i) => (
-              <li
-                key={t.tier}
-                className={`${TIER_BG[t.tier]} grid items-center gap-x-6 gap-y-2 px-5 py-5 text-white sm:grid-cols-[10rem_1fr_auto] sm:px-7 ${
-                  i === 0 ? "rounded-t-[3px]" : ""
-                } ${i === tiers.length - 1 ? "rounded-b-[3px]" : ""}`}
-              >
-                <div>
-                  <p className="envase text-[1.75rem] font-extrabold">{t.name}</p>
-                  <p className="envase-estrecho text-[0.95rem] font-semibold text-white/95">
-                    {t.minPoints === 0 ? "Al unirte" : `Desde ${pts(t.minPoints)} pts`}
-                  </p>
-                </div>
-                <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[1rem] text-white/95">
-                  {t.benefits.slice(1).map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </ul>
-                <p className="cifra text-right text-[clamp(2.4rem,7vw,3.5rem)] font-black leading-none">
-                  {t.discountPercent}%
-                  <span className="envase-estrecho block text-[0.85rem] font-semibold text-white/95">
-                    de descuento
-                  </span>
-                </p>
-              </li>
-            ))}
-          </ol>
+          <div className="mx-auto max-w-6xl px-4 pb-14 sm:px-6">
+            <SimuladorNivel
+              niveles={tiers.map(({ tier, name, minPoints, discountPercent, benefits }) => ({
+                tier,
+                name,
+                minPoints,
+                discountPercent,
+                benefits,
+              }))}
+              bsPorPunto={settings?.bsPerPoint ?? 1}
+              habitos={[
+                { id: "citas", label: "Voy a 4 citas al año", puntos: HEALTH_ACTION_POINTS.CITA_ASISTIDA * 4 },
+                { id: "vacuna", label: "Me vacuno", puntos: HEALTH_ACTION_POINTS.VACUNA },
+                { id: "chequeo", label: "Hago mi chequeo anual", puntos: HEALTH_ACTION_POINTS.CHEQUEO_PREVENTIVO },
+              ]}
+            />
+          </div>
           <p className="mx-auto -mt-10 max-w-6xl px-4 pb-14 text-[0.95rem] text-tinta-suave sm:px-6">
             Porcentajes y beneficios sujetos a confirmación de la Clínica UCEBOL.
           </p>
@@ -223,7 +245,7 @@ export default async function InicioPage() {
         {/* La solapa: tarjeta digital */}
         <section aria-labelledby="tarjeta" className="bg-carton">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_1fr] lg:items-center">
-            <figure className="mx-auto w-full max-w-[22rem]">
+            <figure id="tarjeta-ejemplo" className="mx-auto w-full max-w-[22rem] scroll-mt-6">
               <TarjetaSolapa
                 tier="ORO"
                 cardCode="UCB-EJEMPLO1"
@@ -302,18 +324,22 @@ function Composicion({ id, valorPunto, className = "" }: { id: string; valorPunt
         </h2>
         <span className="envase-estrecho text-sm font-semibold text-tinta-suave">por socio</span>
       </div>
-      <dl className="prospecto px-5 text-[1.02rem]">
-        <div className="flex items-baseline justify-between gap-4 py-3">
+      <dl className="prospecto prospecto-entrada px-5 text-[1.02rem]">
+        <div className="flex items-baseline justify-between gap-4 py-3" style={{ "--i": 0 } as CSSProperties}>
           <dt>Cada Bs 1 en compras</dt>
           <dd className="cifra text-[1.35rem] font-bold text-ucebol">1 punto</dd>
         </div>
-        {SALUD.map((s) => (
-          <div key={s.type} className="flex items-baseline justify-between gap-4 py-3">
+        {SALUD.map((s, i) => (
+          <div
+            key={s.type}
+            className="flex items-baseline justify-between gap-4 py-3"
+            style={{ "--i": i + 1 } as CSSProperties}
+          >
             <dt>{HEALTH_ACTION_LABELS[s.type]}</dt>
             <dd className="cifra text-[1.35rem] font-bold text-vida">+{HEALTH_ACTION_POINTS[s.type]}</dd>
           </div>
         ))}
-        <div className="flex items-baseline justify-between gap-4 py-3">
+        <div className="flex items-baseline justify-between gap-4 py-3" style={{ "--i": SALUD.length + 1 } as CSSProperties}>
           <dt>Valor de 1 punto al canjear</dt>
           <dd className="cifra text-[1.35rem] font-bold">
             Bs {valorPunto.toLocaleString("es-BO", { minimumFractionDigits: 2 })}

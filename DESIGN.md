@@ -273,7 +273,13 @@ One axis, light 1px gridlines at 0, 50% and 100%, bars at most 24px wide with a 
 3px-corner strips. Success: Verde Vida fill, white text, check icon. Warning: Ámbar Prospecto fill with a 1px amber border. Error: Alerta text on a pale red tint with an alert icon.
 
 ### Motion
-The registration band prints once on load: a left-to-right clip-path reveal over 900ms on the exit ease (`cubic-bezier(0.16, 1, 0.3, 1)`). Secondary content can fade up 6px over 600ms after a 250ms delay. State transitions run 160ms on the same ease. Under reduced motion all animation and transition collapses to 1ms.
+The registration band prints once on load: a left-to-right clip-path reveal over 900ms on the exit ease (`cubic-bezier(0.16, 1, 0.3, 1)`). Secondary content can fade up 6px over 600ms after a 250ms delay. State transitions run 160ms on the same ease. Under reduced motion all animation and transition collapses to 1ms, looping motion stops, and the level simulator switches state instantly with no transition.
+
+The authored moments, all on the same exit ease (motion styles live in `src/app/movimiento.css`, client helpers in `src/components/movimiento.tsx`):
+- **The box in your hand (focal):** the member card settles in when it enters the viewport (600ms), its flap tab unfolds from the fold line (rotateX -100deg to 0, 800ms), and with a mouse the card tilts toward the pointer (up to ~7deg, shadow shifting sideways but always offset downward) and springs back on leave. No tilt on touch or under reduced motion.
+- **Level simulator (the one interactive exception to 160ms):** the slider readout follows the thumb instantly; derived figures count to their new value in 300ms; the tier stamp re-stamps (300ms) only when the tier changes; the ruler marker travels 400ms; the matching tier band lifts (scale 1.02 + Levantada shadow, 300ms). Every band reserves the "Tu nivel" tag slot so the stack never changes height; the band that stops being active stays on top for 300ms so its shadow fades instead of vanishing.
+- **Supporting:** the ECG pulse under the title draws once (1400ms) and its dot beats three times; Composición rows stagger once (55ms step); blister pills drop into their cells one by one when the blister enters the viewport; the marino "precinto" tape scrolls in a 42s loop, pausing offscreen, on hover or focus and with its own pause button; admin chart marks grow from the baseline; the cashier receipt prints in top to bottom (clip-path, 600ms).
+- Content is visible by default: entrance states are applied only after JavaScript measures the element off screen.
 
 ## Do's and Don'ts
 

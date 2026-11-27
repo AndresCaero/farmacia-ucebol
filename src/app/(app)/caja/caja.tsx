@@ -592,7 +592,7 @@ function BuscadorProductos({ onAgregar }: { onAgregar: (p: ProductoCaja) => void
 function ComprobanteVista({ c, onNueva }: { c: Comprobante; onNueva: () => void }) {
   return (
     <section aria-labelledby="venta-ok" className="mx-auto max-w-lg">
-      <div className="caja overflow-hidden">
+      <div className="caja imprimir-recibo overflow-hidden">
         <div className="flex items-center gap-3 bg-vida px-5 py-4 text-white">
           <IconCheck size={28} />
           <h2 id="venta-ok" className="envase text-[1.6rem] font-extrabold">

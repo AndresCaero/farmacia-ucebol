@@ -1,0 +1,393 @@
+/* =====================================================================
+   Movimiento "Caja de medicamento"
+   Momento principal: la caja en la mano (la solapa se despliega y la
+   tarjeta se inclina). Apoyos: la regla de nivel, el blíster que se llena,
+   la cinta de precinto y el pulso que se traza bajo "Vital".
+   Todo el contenido es visible por defecto; el movimiento va encima.
+   ===================================================================== */
+
+/* --- Pulso bajo el nombre: se traza una vez al cargar --- */
+@keyframes trazar-pulso {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.pulso-trazo {
+  stroke-dasharray: 1;
+  animation: trazar-pulso 1400ms var(--ease-salida) 350ms both;
+}
+@keyframes latido {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.4);
+  }
+  24% {
+    transform: scale(1);
+  }
+}
+@keyframes punto-aparece {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.pulso-punto {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    punto-aparece 250ms var(--ease-salida) 1500ms both,
+    latido 1500ms ease-in-out 1800ms 3;
+}
+
+/* --- Composición: las líneas del prospecto se imprimen en orden --- */
+@keyframes linea-prospecto {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.prospecto-entrada > * {
+  animation: linea-prospecto 500ms var(--ease-salida) both;
+  animation-delay: calc(250ms + var(--i, 0) * 55ms);
+}
+
+/* --- La caja en la mano: inclinación + solapa que se despliega --- */
+.inclinable {
+  --rx: 0deg;
+  --ry: 0deg;
+  --sx: 0px;
+  perspective: 1000px;
+}
+.inclinable > .solapa-sombra {
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition:
+    transform 650ms var(--ease-salida),
+    filter 650ms var(--ease-salida);
+  filter: drop-shadow(var(--sx) 14px 22px rgb(13 46 110 / 0.22));
+}
+.inclinable[data-mano] > .solapa-sombra {
+  transition-duration: 140ms;
+  filter: drop-shadow(var(--sx) 22px 26px rgb(13 46 110 / 0.26));
+  will-change: transform;
+}
+.pestana-pliegue {
+  transform-origin: 50% 100%;
+}
+@keyframes desplegar-solapa {
+  from {
+    transform: perspective(420px) rotateX(-100deg);
+  }
+  to {
+    transform: perspective(420px) rotateX(0deg);
+  }
+}
+.inclinable[data-vista="fuera"] .pestana-pliegue {
+  transform: perspective(420px) rotateX(-100deg);
+}
+.inclinable[data-vista="dentro"] .pestana-pliegue {
+  animation: desplegar-solapa 800ms var(--ease-salida) 250ms both;
+}
+@keyframes asentar-tarjeta {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.inclinable[data-vista="fuera"] {
+  opacity: 0;
+}
+.inclinable[data-vista="dentro"] {
+  animation: asentar-tarjeta 600ms var(--ease-salida) both;
+}
+
+/* --- Blíster: cada alvéolo cumplido recibe su pastilla --- */
+@keyframes caer-pastilla {
+  from {
+    opacity: 0;
+    transform: scale(0.3) translateY(-6px);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.blister[data-vista="fuera"] .pastilla {
+  opacity: 0;
+}
+.blister[data-vista="dentro"] .pastilla {
+  animation: caer-pastilla 420ms var(--ease-salida) both;
+  animation-delay: calc(200ms + var(--i, 0) * 120ms);
+}
+
+/* --- Cinta de precinto --- */
+@keyframes correr-cinta {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.cinta-pista {
+  animation: correr-cinta 42s linear infinite;
+  animation-play-state: paused;
+}
+.cinta[data-vista="dentro"] .cinta-pista {
+  animation-play-state: running;
+}
+.cinta:hover .cinta-pista,
+.cinta:focus-within .cinta-pista,
+.cinta[data-pausada] .cinta-pista {
+  animation-play-state: paused;
+}
+
+/* --- Regla de nivel (simulador) --- */
+.regla-carril {
+  container-type: inline-size;
+}
+.regla-marcador {
+  transform: translateX(calc(var(--pos, 0) * 100cqw - 50%));
+  transition: transform 400ms var(--ease-salida);
+}
+.regla-rango {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2.75rem;
+  background: transparent;
+  cursor: pointer;
+}
+.regla-rango::-webkit-slider-runnable-track {
+  height: 12px;
+  border-radius: 2px;
+  /* Tinta plana: el corte duro marca hasta dónde llega el valor */
+  background: linear-gradient(
+    to right,
+    var(--color-ucebol) var(--lleno, 0%),
+    var(--color-mostrador) var(--lleno, 0%)
+  );
+  border: 1px solid var(--color-filete);
+}
+.regla-rango::-moz-range-track {
+  height: 12px;
+  border-radius: 2px;
+  background: var(--color-mostrador);
+  border: 1px solid var(--color-filete);
+}
+.regla-rango::-moz-range-progress {
+  height: 12px;
+  border-radius: 2px;
+  background: var(--color-ucebol);
+}
+.regla-rango::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 30px;
+  height: 30px;
+  margin-top: -10px;
+  border-radius: 3px;
+  background: var(--color-carton);
+  border: 3px solid var(--color-marino);
+  box-shadow: var(--shadow-caja);
+  transition: transform 120ms var(--ease-salida);
+}
+.regla-rango::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  background: var(--color-carton);
+  border: 3px solid var(--color-marino);
+  box-shadow: var(--shadow-caja);
+}
+.regla-rango:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.regla-rango:focus-visible {
+  box-shadow: none;
+  outline-offset: 4px;
+}
+
+/* Fichas de hábitos de salud (casillas) */
+.ficha-habito {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  border: 1.5px solid var(--color-filete);
+  border-radius: 3px;
+  background: var(--color-carton);
+  font-size: 0.98rem;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color 160ms var(--ease-salida),
+    background-color 160ms var(--ease-salida);
+}
+.ficha-habito:hover {
+  border-color: #9fb3cc;
+}
+.ficha-habito:active {
+  transform: translateY(1px);
+}
+.ficha-habito:has(input:checked) {
+  border-color: var(--color-vida);
+  background: #eaf4eb;
+}
+.ficha-habito:has(input:focus-visible) {
+  outline: 3px solid var(--color-marino);
+  outline-offset: 2px;
+}
+.ficha-caja {
+  display: inline-flex;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--color-tinta-suave);
+  border-radius: 2px;
+  color: transparent;
+  transition:
+    background-color 160ms var(--ease-salida),
+    color 160ms var(--ease-salida);
+}
+.ficha-habito:has(input:checked) .ficha-caja {
+  background: var(--color-vida);
+  border-color: var(--color-vida);
+  color: #fff;
+}
+
+/* Sello de nivel: se estampa al cambiar */
+@keyframes estampar {
+  from {
+    transform: scale(1.3) rotate(-5deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.sello-nivel {
+  animation: estampar 300ms var(--ease-salida) both;
+}
+
+/* Franja activa: se levanta de la pila */
+.franja-nivel {
+  transition:
+    transform 300ms var(--ease-salida),
+    box-shadow 300ms var(--ease-salida);
+}
+.franja-nivel[data-saliendo] {
+  z-index: 2;
+}
+.franja-nivel[data-activa] {
+  z-index: 1;
+  transform: scale(1.02);
+  box-shadow: var(--shadow-levantada);
+  border-radius: 3px;
+}
+@keyframes etiqueta-entra {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.etiqueta-tu-nivel {
+  animation: etiqueta-entra 300ms var(--ease-salida) both;
+}
+
+/* --- Panel y caja: barras que crecen, recibo que se imprime --- */
+@keyframes crecer-columna {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+.crecer-columna {
+  transform-origin: 50% 100%;
+  animation: crecer-columna 700ms var(--ease-salida) both;
+  animation-delay: calc(150ms + var(--i, 0) * 60ms);
+}
+@keyframes crecer-barra {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+.crecer-barra {
+  transform-origin: 0 50%;
+  animation: crecer-barra 700ms var(--ease-salida) both;
+  animation-delay: calc(150ms + var(--i, 0) * 80ms);
+}
+.llenar-progreso {
+  transform-origin: 0 50%;
+  animation: crecer-barra 1000ms var(--ease-salida) 450ms both;
+}
+@keyframes imprimir-recibo {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-10px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+.imprimir-recibo {
+  animation: imprimir-recibo 600ms var(--ease-salida) both;
+}
+
+/* Movimiento reducido: sin desplazamientos; el estado final se ve al instante. */
+@media (prefers-reduced-motion: reduce) {
+  .cinta-pista {
+    animation: none !important;
+  }
+  .cinta > div:first-child {
+    overflow-x: auto;
+  }
+  .inclinable[data-vista="fuera"],
+  .blister[data-vista="fuera"] .pastilla {
+    opacity: 1;
+  }
+  .inclinable[data-vista="fuera"] .pestana-pliegue,
+  .franja-nivel[data-activa] {
+    transform: none;
+  }
+  /* El cambio de nivel se ve igual (sello, etiqueta y sombra), solo que sin animación */
+  .sello-nivel,
+  .etiqueta-tu-nivel {
+    animation: none !important;
+  }
+  .franja-nivel,
+  .regla-tramo,
+  .regla-marcador,
+  .regla-rango::-webkit-slider-thumb,
+  .ficha-habito,
+  .ficha-caja {
+    transition: none !important;
+  }
+}

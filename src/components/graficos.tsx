@@ -4,6 +4,8 @@
  * leyenda para 2 series y tabla equivalente siempre disponible.
  */
 
+import type { CSSProperties } from "react";
+
 type Serie = { key: string; label: string; color: string };
 type Punto = Record<string, number | string>;
 
@@ -76,8 +78,15 @@ export function Columnas({
                   return (
                     <div key={s.key} className="relative flex h-full w-full max-w-6 items-end">
                       <div
-                        className="w-full rounded-t-[4px] transition-opacity group-hover:opacity-85"
-                        style={{ height: `${(v / max) * 100}%`, background: s.color, minHeight: v > 0 ? 2 : 0 }}
+                        className="crecer-columna w-full rounded-t-[4px] transition-opacity group-hover:opacity-85"
+                        style={
+                          {
+                            height: `${(v / max) * 100}%`,
+                            background: s.color,
+                            minHeight: v > 0 ? 2 : 0,
+                            "--i": i,
+                          } as CSSProperties
+                        }
                       />
                       {i === ultimo && v > 0 && (
                         <span
@@ -165,13 +174,20 @@ export function Barras({
     <figure className="caja px-4 py-4 sm:px-5">
       <figcaption className="envase text-[1.25rem] font-extrabold">{titulo}</figcaption>
       <ul className="mt-4 space-y-3">
-        {datos.map((d) => (
+        {datos.map((d, i) => (
           <li key={d.label} className="grid grid-cols-[5.5rem_1fr] items-center gap-3">
             <span className="text-[0.98rem] font-semibold">{d.label}</span>
             <span className="flex items-center gap-2" title={`${d.label}: ${formato(d.value)}`}>
               <span
-                className="h-5 rounded-r-[4px]"
-                style={{ width: `${(d.value / max) * 85}%`, background: color, minWidth: d.value > 0 ? 3 : 0 }}
+                className="crecer-barra h-5 rounded-r-[4px]"
+                style={
+                  {
+                    width: `${(d.value / max) * 85}%`,
+                    background: color,
+                    minWidth: d.value > 0 ? 3 : 0,
+                    "--i": i,
+                  } as CSSProperties
+                }
                 aria-hidden="true"
               />
               <span className="cifra text-[0.98rem] font-bold">{formato(d.value)}</span>
