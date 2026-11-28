@@ -45,7 +45,7 @@ pnpm dev                  # http://localhost:3000
 
 ### Usuarios de prueba (solo en la rama `dev`)
 
-La contraseña de todos es `Ucebol2026!`. Puedes cambiarla con la variable `SEED_PASSWORD` antes de ejecutar el seed.
+La contraseña de todos es la que pongas en la variable `SEED_PASSWORD` del `.env` antes de ejecutar el seed (mínimo 8 caracteres).
 
 | Correo | Rol |
 |---|---|

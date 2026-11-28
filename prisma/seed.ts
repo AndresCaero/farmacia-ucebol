@@ -3,7 +3,7 @@
  * Es idempotente: se puede ejecutar varias veces sin duplicar datos.
  *   pnpm db:seed
  *
- * Usuarios de prueba (contraseña para todos: la de SEED_PASSWORD o "Ucebol2026!"):
+ * Usuarios de prueba (contraseña para todos: la de SEED_PASSWORD en el .env):
  *   admin@ucebol.test   → ADMIN
  *   cajero@ucebol.test  → CAJERO
  *   maria@ucebol.test   → CLIENTE (nivel Oro con historial)
@@ -21,7 +21,14 @@ import {
 import { addDays, addMonths, randomCode } from "../src/lib/loyalty/rules";
 import type { Role } from "../src/generated/prisma/enums";
 
-const PASSWORD = process.env.SEED_PASSWORD ?? "Ucebol2026!";
+function leerPasswordSeed(): string {
+  const valor = process.env.SEED_PASSWORD;
+  if (!valor || valor.length < 8) {
+    throw new Error("Define SEED_PASSWORD (mínimo 8 caracteres) en el .env antes de ejecutar el seed.");
+  }
+  return valor;
+}
+const PASSWORD = leerPasswordSeed();
 
 async function seedProgram() {
   await prisma.loyaltySettings.upsert({
